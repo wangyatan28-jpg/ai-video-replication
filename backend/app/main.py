@@ -1,7 +1,10 @@
 from fastapi import FastAPI
 from app.config import settings
+from app.routers import jobs, uploads
 
-app = FastAPI(title=settings.app_name, version="0.1.0")
+app = FastAPI(title=settings.app_name, version="0.2.0")
+app.include_router(uploads.router)
+app.include_router(jobs.router)
 
 @app.get("/health")
 def health():
