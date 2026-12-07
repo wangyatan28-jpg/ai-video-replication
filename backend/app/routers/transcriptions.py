@@ -1,6 +1,6 @@
 import re
 from fastapi import APIRouter, HTTPException
-from pydantic import BaseModel, HttpUrl
+from pydantic import BaseModel, HttpUrl, field_validator
 from app.config import settings
 from app.providers.doubao_asr import DoubaoASR
 
@@ -9,6 +9,13 @@ router = APIRouter(prefix="/transcriptions", tags=["transcriptions"])
 class TranscriptionRequest(BaseModel):
     audio_url: HttpUrl
     language: str = "zh-CN"
+
+    @field_validator("audio_url")
+    @classmethod
+    def require_https(cls, value):
+        if value.scheme != "https":
+            raise ValueError("audio_url must use HTTPS")
+        return value
 
 def _client():
     try:
