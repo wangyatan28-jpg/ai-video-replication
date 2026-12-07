@@ -6,15 +6,15 @@ A standalone application for reference-video analysis and script-driven video pr
 
 ## Current implementation
 
-- FastAPI service and health endpoint
+- FastAPI service, upload endpoint and health endpoint
 - Celery worker with Redis broker
-- FFmpeg/ffprobe media inspection
-- Approximate scene-cut detection and keyframe extraction
+- FFmpeg/ffprobe media inspection, approximate scene-cut detection and keyframe extraction
 - Mono 16 kHz WAV extraction
 - Optional frame-level OCR through Tesseract (Chinese Simplified + English)
-- Explicit provider adapter stubs; no fabricated API calls or asset IDs
-
-Not yet implemented: speech transcription, visual semantic understanding, subtitle temporal/style tracking, music/SFX classification, real Doubao/Seedance calls, and final video assembly.
+- Doubao ASR standard-v2 submit/query adapter with sentence and word timestamps
+- Doubao TTS 3.0 streaming adapter with optional alignment events
+- Seedance task create/query adapter using an authorized asset URI
+- GitHub Actions for backend tests and Docker image build
 
 ## Run locally
 
@@ -25,20 +25,18 @@ docker compose up --build
 
 API docs: http://localhost:8000/docs
 
-## Configuration
+## ASR and subtitles
 
-Set credentials and private asset IDs only in server environment variables. Never commit API keys, tokens, private speaker IDs, or private avatar asset IDs.
+POST /transcriptions with an HTTPS audio URL accessible to Volcengine, then GET /transcriptions/{request_id}. See docs/ASR_AND_SUBTITLES.md. Local uploads are not yet automatically published to object storage, so the extracted WAV needs an HTTPS signed URL before ASR submission.
 
-## Analysis pipeline
+## Provider configuration
 
-Upload a reference video, then submit an analysis task. The worker extracts technical metadata, approximate shot intervals, representative frames, OCR results when Tesseract is available, and an ASR-ready WAV. OCR is frame-level only; it does not infer subtitle persistence, animation, typography, or exact display intervals.
+Set credentials and private asset IDs only in server environment variables. Never commit API keys, tokens, speaker IDs or private avatar asset IDs.
 
-## Provider status
+The TTS adapter targets Doubao TTS 3.0. Confirm the “老王揭秘” voice ID is compatible with TTS 3.0; older 2.0/1.0 voice IDs are not interchangeable. The Seedance adapter requires the authorized virtual-human asset ID, not just its display name. See docs/PROVIDER_SETUP.md.
 
-The Doubao TTS and Seedance adapters intentionally fail with a clear configuration/not-implemented error until their current API contracts and authorized asset identifiers are configured and verified. A display name alone does not bind an API asset.
+## Current limitations
 
-## Security notes
+No object storage or signed URL service, authentication/authorization, persistent project database, visual semantic understanding, subtitle style/persistence tracking, music/SFX classification, automated final video assembly, or frontend UI. Provider API credentials and account-specific asset permissions have not been live-tested.
 
-- Keep uploaded media under the configured storage root.
-- Do not expose the API publicly without authentication, rate limits, upload scanning, and object-storage access controls.
-- This is a development scaffold, not production-hardened software.
+This is a development scaffold, not production-hardened software.
